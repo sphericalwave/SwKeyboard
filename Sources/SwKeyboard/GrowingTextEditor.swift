@@ -17,20 +17,25 @@ public struct GrowingTextEditor: View {
     @Binding private var text: String
     private let prompt: String
     private let minLines: Int
+    private let maxLines: Int?
     private let border: Color?
     @FocusState private var isFocused: Bool
 
-    /// - Parameter minLines: the field never renders shorter than this; it has
-    ///   no upper bound, so long text is never truncated.
-    /// - Parameter border: optional stroke color. When set, the field gets
-    ///   8pt padding, an ultra-thin material fill, and a 1pt rounded stroke.
+    /// The house multi-line editor (same as exoCortex's note fields).
+    /// - Parameter minLines: the field never renders shorter than this.
+    /// - Parameter maxLines: past this it scrolls; nil (default) grows without
+    ///   limit, so long text is never cut off.
+    /// - Parameter border: stroke colour of the rounded house border
+    ///   (`.secondary` by default); nil for a bare field.
     public init(text: Binding<String>,
                 prompt: String = "",
                 minLines: Int = 1,
-                border: Color? = nil) {
+                maxLines: Int? = nil,
+                border: Color? = .secondary) {
         self._text = text
         self.prompt = prompt
         self.minLines = minLines
+        self.maxLines = maxLines
         self.border = border
     }
 
@@ -44,28 +49,12 @@ public struct GrowingTextEditor: View {
     }
 
     public var body: some View {
-        Group {
-            if let border {
-                field
-                    .padding(8)
-                    .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 8))
-                    .overlay(RoundedRectangle(cornerRadius: 8).stroke(border, lineWidth: 1))
-                    .contentShape(Rectangle())
-                    .onTapGesture { isFocused = true }
-            } else {
-                field
-            }
-        }
-    }
-
-    private var field: some View {
         TextField(prompt, text: $text, axis: .vertical)
-            .lineLimit(minLines...)
-            // Inside a Form/List row, the row proposes a fixed height and the
-            // field otherwise renders at that proposal instead of its true
-            // content height — fixedSize forces it to hug the actual text.
-            .fixedSize(horizontal: false, vertical: true)
             .focused($isFocused)
+            .multilineField(text, minLines: minLines, maxLines: maxLines, border: border)
+            // Tapping the border's padding focuses the field too.
+            .contentShape(Rectangle())
+            .onTapGesture { isFocused = true }
     }
 }
 
