@@ -10,7 +10,6 @@ defaults.
 | Component | Preview |
 | --- | --- |
 | `GrowingTextEditor` | ![GrowingTextEditor](Docs/img/growing-text-editor.png) |
-| `LinkField` | ![LinkField](Docs/img/link-field.png) |
 | `NumericTextField` | ![NumericTextField](Docs/img/numeric-text-field.png) |
 <!-- SCREENSHOTS:END -->
 
