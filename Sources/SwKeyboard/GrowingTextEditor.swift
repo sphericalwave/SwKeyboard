@@ -49,9 +49,14 @@ public struct GrowingTextEditor: View {
     }
 
     public var body: some View {
-        TextField(prompt, text: $text, axis: .vertical)
+        // A Mac Form draws a TextField's title as a label beside the field, so
+        // the prompt goes in as a real prompt and the label stays hidden.
+        TextField(prompt, text: $text, prompt: Text(prompt), axis: .vertical)
+            .labelsHidden()
+            .multilineTextAlignment(.leading)
             .focused($isFocused)
-            .multilineField(text, minLines: minLines, maxLines: maxLines, border: border)
+            // While empty, tall enough for the whole prompt.
+            .multilineField(text.isEmpty ? prompt : text, minLines: minLines, maxLines: maxLines, border: border)
             // Tapping the border's padding focuses the field too.
             .contentShape(Rectangle())
             .onTapGesture { isFocused = true }
